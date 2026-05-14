@@ -1,0 +1,81 @@
+export type Testament = "Old Testament" | "New Testament";
+
+export interface BibleBook {
+  name: string;
+  chapters: number;
+  testament: Testament;
+  abbreviation: string;
+}
+
+export const BIBLE_BOOKS: BibleBook[] = [
+  // Old Testament
+  { name: "Genesis", chapters: 50, testament: "Old Testament", abbreviation: "Gen" },
+  { name: "Exodus", chapters: 40, testament: "Old Testament", abbreviation: "Exo" },
+  { name: "Leviticus", chapters: 27, testament: "Old Testament", abbreviation: "Lev" },
+  { name: "Numbers", chapters: 36, testament: "Old Testament", abbreviation: "Num" },
+  { name: "Deuteronomy", chapters: 34, testament: "Old Testament", abbreviation: "Deu" },
+  { name: "Joshua", chapters: 24, testament: "Old Testament", abbreviation: "Jos" },
+  { name: "Judges", chapters: 21, testament: "Old Testament", abbreviation: "Jdg" },
+  { name: "Ruth", chapters: 4, testament: "Old Testament", abbreviation: "Rut" },
+  { name: "1 Samuel", chapters: 31, testament: "Old Testament", abbreviation: "1Sa" },
+  { name: "2 Samuel", chapters: 24, testament: "Old Testament", abbreviation: "2Sa" },
+  { name: "1 Kings", chapters: 22, testament: "Old Testament", abbreviation: "1Ki" },
+  { name: "2 Kings", chapters: 25, testament: "Old Testament", abbreviation: "2Ki" },
+  { name: "1 Chronicles", chapters: 29, testament: "Old Testament", abbreviation: "1Ch" },
+  { name: "2 Chronicles", chapters: 36, testament: "Old Testament", abbreviation: "2Ch" },
+  { name: "Ezra", chapters: 10, testament: "Old Testament", abbreviation: "Ezr" },
+  { name: "Nehemiah", chapters: 13, testament: "Old Testament", abbreviation: "Neh" },
+  { name: "Esther", chapters: 10, testament: "Old Testament", abbreviation: "Est" },
+  { name: "Job", chapters: 42, testament: "Old Testament", abbreviation: "Job" },
+  { name: "Psalms", chapters: 150, testament: "Old Testament", abbreviation: "Psa" },
+  { name: "Proverbs", chapters: 31, testament: "Old Testament", abbreviation: "Pro" },
+  { name: "Ecclesiastes", chapters: 12, testament: "Old Testament", abbreviation: "Ecc" },
+  { name: "Song of Solomon", chapters: 8, testament: "Old Testament", abbreviation: "Son" },
+  { name: "Isaiah", chapters: 66, testament: "Old Testament", abbreviation: "Isa" },
+  { name: "Jeremiah", chapters: 52, testament: "Old Testament", abbreviation: "Jer" },
+  { name: "Lamentations", chapters: 5, testament: "Old Testament", abbreviation: "Lam" },
+  { name: "Ezekiel", chapters: 48, testament: "Old Testament", abbreviation: "Eze" },
+  { name: "Daniel", chapters: 12, testament: "Old Testament", abbreviation: "Dan" },
+  { name: "Hosea", chapters: 14, testament: "Old Testament", abbreviation: "Hos" },
+  { name: "Joel", chapters: 3, testament: "Old Testament", abbreviation: "Joe" },
+  { name: "Amos", chapters: 9, testament: "Old Testament", abbreviation: "Amo" },
+  { name: "Obadiah", chapters: 1, testament: "Old Testament", abbreviation: "Oba" },
+  { name: "Jonah", chapters: 4, testament: "Old Testament", abbreviation: "Jon" },
+  { name: "Micah", chapters: 7, testament: "Old Testament", abbreviation: "Mic" },
+  { name: "Nahum", chapters: 3, testament: "Old Testament", abbreviation: "Nah" },
+  { name: "Habakkuk", chapters: 3, testament: "Old Testament", abbreviation: "Hab" },
+  { name: "Zephaniah", chapters: 3, testament: "Old Testament", abbreviation: "Zep" },
+  { name: "Haggai", chapters: 2, testament: "Old Testament", abbreviation: "Hag" },
+  { name: "Zechariah", chapters: 14, testament: "Old Testament", abbreviation: "Zec" },
+  { name: "Malachi", chapters: 4, testament: "Old Testament", abbreviation: "Mal" },
+  // New Testament
+  { name: "Matthew", chapters: 28, testament: "New Testament", abbreviation: "Mat" },
+  { name: "Mark", chapters: 16, testament: "New Testament", abbreviation: "Mar" },
+  { name: "Luke", chapters: 24, testament: "New Testament", abbreviation: "Luk" },
+  { name: "John", chapters: 21, testament: "New Testament", abbreviation: "Joh" },
+  { name: "Acts", chapters: 28, testament: "New Testament", abbreviation: "Act" },
+  { name: "Romans", chapters: 16, testament: "New Testament", abbreviation: "Rom" },
+  { name: "1 Corinthians", chapters: 16, testament: "New Testament", abbreviation: "1Co" },
+  { name: "2 Corinthians", chapters: 13, testament: "New Testament", abbreviation: "2Co" },
+  { name: "Galatians", chapters: 6, testament: "New Testament", abbreviation: "Gal" },
+  { name: "Ephesians", chapters: 6, testament: "New Testament", abbreviation: "Eph" },
+  { name: "Philippians", chapters: 4, testament: "New Testament", abbreviation: "Phi" },
+  { name: "Colossians", chapters: 4, testament: "New Testament", abbreviation: "Col" },
+  { name: "1 Thessalonians", chapters: 5, testament: "New Testament", abbreviation: "1Th" },
+  { name: "2 Thessalonians", chapters: 3, testament: "New Testament", abbreviation: "2Th" },
+  { name: "1 Timothy", chapters: 6, testament: "New Testament", abbreviation: "1Ti" },
+  { name: "2 Timothy", chapters: 4, testament: "New Testament", abbreviation: "2Ti" },
+  { name: "Titus", chapters: 3, testament: "New Testament", abbreviation: "Tit" },
+  { name: "Philemon", chapters: 1, testament: "New Testament", abbreviation: "Phm" },
+  { name: "Hebrews", chapters: 13, testament: "New Testament", abbreviation: "Heb" },
+  { name: "James", chapters: 5, testament: "New Testament", abbreviation: "Jam" },
+  { name: "1 Peter", chapters: 5, testament: "New Testament", abbreviation: "1Pe" },
+  { name: "2 Peter", chapters: 3, testament: "New Testament", abbreviation: "2Pe" },
+  { name: "1 John", chapters: 5, testament: "New Testament", abbreviation: "1Jo" },
+  { name: "2 John", chapters: 1, testament: "New Testament", abbreviation: "2Jo" },
+  { name: "3 John", chapters: 1, testament: "New Testament", abbreviation: "3Jo" },
+  { name: "Jude", chapters: 1, testament: "New Testament", abbreviation: "Jud" },
+  { name: "Revelation", chapters: 22, testament: "New Testament", abbreviation: "Rev" },
+];
+
+export const TOTAL_CHAPTERS = BIBLE_BOOKS.reduce((sum, b) => sum + b.chapters, 0);
