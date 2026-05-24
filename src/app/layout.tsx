@@ -4,6 +4,8 @@ import "./globals.css";
 
 const geist = Geist({ subsets: ["latin"] });
 
+const paletteInitScript = `(function(){try{var p=localStorage.getItem("manna-palette");document.documentElement.dataset.palette=p||"manna";}catch(e){document.documentElement.dataset.palette="manna";}})();`;
+
 export const metadata: Metadata = {
   title: "Manna App",
   description: "Bread for your soul",
@@ -27,7 +29,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-palette="manna" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: paletteInitScript }} />
+      </head>
       <body className={geist.className} suppressHydrationWarning>
         {children}
       </body>

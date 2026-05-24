@@ -31,13 +31,15 @@ export function BookCard({
 }: BookCardProps) {
   const [expanded, setExpanded] = useState(false);
 
+  const cardSurfaceClass = isComplete
+    ? "border-primary-400 bg-primary-50 dark:bg-primary-950/30 dark:border-primary-600"
+    : isFavorite
+      ? "border-primary-200 bg-primary-50 shadow-sm shadow-primary-100/40 dark:border-primary-300/50 dark:bg-primary-50/10"
+      : "border-stone-200 bg-white dark:bg-stone-900 dark:border-stone-700";
+
   return (
     <div
-      className={`rounded-2xl border transition-all duration-200 ${
-        isComplete
-          ? "border-amber-400 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-600"
-          : "border-stone-200 bg-white dark:bg-stone-900 dark:border-stone-700"
-      }`}
+      className={`rounded-2xl border transition-all duration-200 ${cardSurfaceClass}`}
     >
       {/* Header */}
       <div className="flex items-center gap-1 pr-3">
@@ -48,7 +50,7 @@ export function BookCard({
           }}
           className={`p-3 transition-colors ${
             isFavorite
-              ? "text-amber-500 hover:text-amber-600"
+              ? "text-primary-500 hover:text-primary-600"
               : "text-stone-300 hover:text-stone-400 dark:text-stone-600 dark:hover:text-stone-500"
           }`}
           title={isFavorite ? "Remove from favorites" : "Add to favorites"}
@@ -68,17 +70,27 @@ export function BookCard({
           {/* Mini progress bar */}
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between mb-1.5">
-              <span className="font-semibold text-sm text-stone-800 dark:text-stone-100 truncate">
+              <span
+                className={`font-semibold text-sm truncate ${
+                  isFavorite
+                    ? "text-primary-600 dark:text-primary-400"
+                    : "text-stone-800 dark:text-stone-100"
+                }`}
+              >
                 {name}
               </span>
               <span className="text-xs text-stone-500 dark:text-stone-400 ml-2 shrink-0">
                 {readChapters}/{chapters}
               </span>
             </div>
-            <div className="h-1.5 rounded-full bg-stone-100 dark:bg-stone-700 overflow-hidden">
+            <div
+              className={`h-1.5 rounded-full overflow-hidden ${
+                isFavorite ? "bg-primary-100" : "bg-stone-100 dark:bg-stone-700"
+              }`}
+            >
               <div
                 className={`h-full rounded-full transition-all duration-500 ${
-                  isComplete ? "bg-amber-500" : "bg-amber-400"
+                  isComplete ? "bg-primary-500" : "bg-primary-400"
                 }`}
                 style={{ width: `${percent}%` }}
               />
@@ -86,7 +98,7 @@ export function BookCard({
           </div>
 
           {isComplete && (
-            <div className="shrink-0 w-6 h-6 rounded-full bg-amber-500 flex items-center justify-center">
+            <div className="shrink-0 w-6 h-6 rounded-full bg-primary-500 flex items-center justify-center">
               <CheckIcon className="w-3.5 h-3.5 text-white" />
             </div>
           )}
@@ -117,7 +129,7 @@ export function BookCard({
               className={`text-xs px-3 py-1 rounded-full font-medium transition-colors ${
                 isComplete
                   ? "bg-stone-100 text-stone-600 dark:bg-stone-700 dark:text-stone-300 hover:bg-stone-200"
-                  : "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 hover:bg-amber-200"
+                  : "bg-primary-100 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300 hover:bg-primary-200"
               }`}
             >
               {isComplete ? "Mark unread" : "Mark all read"}
@@ -131,8 +143,8 @@ export function BookCard({
                 title={`Chapter ${i + 1}`}
                 className={`aspect-square rounded-lg text-xs font-medium transition-all duration-150 active:scale-90 ${
                   read
-                    ? "bg-amber-500 text-white hover:bg-amber-600"
-                    : "bg-stone-100 text-stone-500 dark:bg-stone-700 dark:text-stone-400 hover:bg-amber-100 dark:hover:bg-amber-900/30"
+                    ? "bg-primary-500 text-white hover:bg-primary-600"
+                    : "bg-stone-100 text-stone-500 dark:bg-stone-700 dark:text-stone-400 hover:bg-primary-100 dark:hover:bg-primary-900/30"
                 }`}
               >
                 {i + 1}

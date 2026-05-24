@@ -31,7 +31,7 @@ export function ProgressRing({
         r={radius}
         fill="none"
         strokeWidth={strokeWidth}
-        className="stroke-amber-100 dark:stroke-amber-950"
+        className="stroke-primary-100 dark:stroke-primary-950"
       />
       <circle
         cx={size / 2}
@@ -42,7 +42,7 @@ export function ProgressRing({
         strokeDasharray={circumference}
         strokeDashoffset={offset}
         strokeLinecap="round"
-        className="stroke-amber-500 transition-all duration-500"
+        className="stroke-primary-500 transition-all duration-500"
         transform={`rotate(-90 ${size / 2} ${size / 2})`}
       />
     </svg>

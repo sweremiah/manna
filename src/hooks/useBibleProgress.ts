@@ -6,6 +6,8 @@ import { BIBLE_BOOKS, TOTAL_CHAPTERS } from "@/data/bible";
 const STORAGE_KEY = "bible-reading-progress";
 const LOGS_KEY = "bible-reading-logs";
 const FAVORITES_KEY = "bible-reading-favorites";
+/** Streak resets if no reading within this window (1.5 days). */
+const STREAK_RESET_MS = 1.5 * 24 * 60 * 60 * 1000;
 
 export type ReadingProgress = Record<string, boolean[]>;
 
@@ -178,25 +180,27 @@ export function useBibleProgress() {
 
   const streak = useMemo(() => {
     if (logs.length === 0) return 0;
-    
-    // Get unique dates (YYYY-MM-DD)
-    const dates = Array.from(new Set(logs.map(l => l.date.split('T')[0]))).sort((a, b) => b.localeCompare(a));
-    
+
+    const lastLogTime = Math.max(
+      ...logs.map((l) => new Date(l.date).getTime())
+    );
+    if (Date.now() - lastLogTime > STREAK_RESET_MS) return 0;
+
+    const dates = Array.from(
+      new Set(logs.map((l) => l.date.split("T")[0]))
+    ).sort((a, b) => b.localeCompare(a));
+
     if (dates.length === 0) return 0;
 
-    const today = new Date().toISOString().split('T')[0];
-    const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
-    
-    // If the most recent log isn't today or yesterday, streak is broken
-    if (dates[0] !== today && dates[0] !== yesterday) return 0;
-
     let currentStreak = 0;
-    let checkDate = new Date(dates[0]);
+    let checkDate = new Date(dates[0] + "T12:00:00");
 
     for (const dateStr of dates) {
-      const d = new Date(dateStr);
-      const diff = Math.floor((checkDate.getTime() - d.getTime()) / 86400000);
-      
+      const d = new Date(dateStr + "T12:00:00");
+      const diff = Math.round(
+        (checkDate.getTime() - d.getTime()) / 86400000
+      );
+
       if (diff === 0) {
         currentStreak++;
         checkDate.setDate(checkDate.getDate() - 1);
@@ -204,7 +208,7 @@ export function useBibleProgress() {
         break;
       }
     }
-    
+
     return currentStreak;
   }, [logs]);
 

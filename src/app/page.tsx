@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import { useBibleProgress, LogEntry } from "@/hooks/useBibleProgress";
 import { BookCard } from "@/components/BookCard";
 import { ProgressRing } from "@/components/ProgressRing";
+import { PalettePicker } from "@/components/PalettePicker";
 import { BIBLE_BOOKS } from "@/data/bible";
 import {
   PencilIcon,
@@ -73,7 +74,7 @@ export default function Home() {
   if (!isLoaded) {
     return (
       <div className="min-h-screen bg-stone-50 dark:bg-stone-950 flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-2 border-primary-400 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -88,10 +89,11 @@ export default function Home() {
             <h1 className="font-bold text-lg text-stone-800 dark:text-stone-100">
               Manna
             </h1>
+            <PalettePicker />
           </div>
-          <div className="flex items-center gap-2 bg-amber-50 dark:bg-amber-950/30 px-3 py-1.5 rounded-full border border-amber-100 dark:border-amber-900/50 shadow-sm transition-all hover:scale-105 active:scale-95">
+          <div className="flex items-center gap-2 bg-primary-50 dark:bg-primary-950/30 px-3 py-1.5 rounded-full border border-primary-100 dark:border-primary-900/50 shadow-sm transition-all hover:scale-105 active:scale-95">
             <FireIcon className={`w-4 h-4 ${streak > 0 ? "text-orange-500 fill-orange-500 animate-pulse" : "text-stone-300 dark:text-stone-600"}`} />
-            <span className={`text-sm font-bold ${streak > 0 ? "text-amber-700 dark:text-amber-400" : "text-stone-400 dark:text-stone-500"}`}>
+            <span className={`text-sm font-bold ${streak > 0 ? "text-primary-700 dark:text-primary-400" : "text-stone-400 dark:text-stone-500"}`}>
               {streak} {streak === 1 ? "Day" : "Days"}
             </span>
           </div>
@@ -105,7 +107,7 @@ export default function Home() {
           <button
             onClick={() => setActiveTab("books")}
             className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all ${activeTab === "books"
-              ? "bg-white dark:bg-stone-800 text-amber-600 dark:text-amber-400 shadow-sm"
+              ? "bg-white dark:bg-stone-800 text-primary-600 dark:text-primary-400 shadow-sm"
               : "text-stone-500 hover:text-stone-700 dark:hover:text-stone-300"
               }`}
           >
@@ -115,7 +117,7 @@ export default function Home() {
           <button
             onClick={() => setActiveTab("logs")}
             className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all ${activeTab === "logs"
-              ? "bg-white dark:bg-stone-800 text-amber-600 dark:text-amber-400 shadow-sm"
+              ? "bg-white dark:bg-stone-800 text-primary-600 dark:text-primary-400 shadow-sm"
               : "text-stone-500 hover:text-stone-700 dark:hover:text-stone-300"
               }`}
           >
@@ -127,7 +129,7 @@ export default function Home() {
         {activeTab === "books" ? (
           <>
             {/* Overall progress card */}
-            <div className="rounded-3xl bg-gradient-to-br from-amber-500 to-amber-600 p-6 text-white shadow-xl shadow-amber-200 dark:shadow-amber-900/20">
+            <div className="rounded-3xl bg-gradient-to-br from-primary-500 to-primary-600 p-6 text-white shadow-xl shadow-primary-200 dark:shadow-primary-900/20">
               <div className="flex items-center gap-6">
                 <div className="relative">
                   <ProgressRing percent={overallPercent} size={100} strokeWidth={7} />
@@ -136,12 +138,12 @@ export default function Home() {
                   </div>
                 </div>
                 <div>
-                  <p className="text-amber-100 text-sm mb-1">Overall Progress</p>
+                  <p className="text-primary-100 text-sm mb-1">Overall Progress</p>
                   <p className="text-3xl font-bold">
                     {totalRead}
-                    <span className="text-xl font-normal text-amber-200">/{totalChapters}</span>
+                    <span className="text-xl font-normal text-primary-200">/{totalChapters}</span>
                   </p>
-                  <p className="text-amber-100 text-sm mt-1">chapters read</p>
+                  <p className="text-primary-100 text-sm mt-1">chapters read</p>
                 </div>
 
 
@@ -154,10 +156,10 @@ export default function Home() {
                   { label: "New Testament", ...ntStats },
                 ].map((stat) => (
                   <div key={stat.label} className="bg-white/20 rounded-2xl p-3 backdrop-blur-sm">
-                    <p className="text-xs text-amber-100 mb-1">{stat.label}</p>
+                    <p className="text-xs text-primary-100 mb-1">{stat.label}</p>
                     <div className="flex items-end justify-between">
                       <span className="text-lg font-bold">{stat.percent}%</span>
-                      <span className="text-xs text-amber-200">
+                      <span className="text-xs text-primary-200">
                         {stat.read}/{stat.total}
                       </span>
                     </div>
@@ -180,7 +182,7 @@ export default function Home() {
                   placeholder="Search books..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full px-4 py-3 rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 text-sm placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-all shadow-sm"
+                  className="w-full px-4 py-3 rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 text-sm placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-transparent transition-all shadow-sm"
                 />
               </div>
               <div className="flex gap-2">
@@ -190,7 +192,7 @@ export default function Home() {
                     onClick={() => setFilter(f)}
                     className={`flex-1 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${filter === f
                       ? "bg-stone-800 dark:bg-stone-100 text-white dark:text-stone-900 shadow-md scale-[1.02]"
-                      : "bg-white dark:bg-stone-900 text-stone-500 dark:text-stone-400 border border-stone-200 dark:border-stone-800 hover:border-amber-300"
+                      : "bg-white dark:bg-stone-900 text-stone-500 dark:text-stone-400 border border-stone-200 dark:border-stone-800 hover:border-primary-300"
                       }`}
                   >
                     {f === "all" ? "All" : f.replace(" Testament", "")}
@@ -243,7 +245,7 @@ export default function Home() {
                 <p className="text-stone-500 dark:text-stone-400">Your reading logs will appear here.</p>
                 <button
                   onClick={() => setActiveTab("books")}
-                  className="mt-4 text-sm font-semibold text-amber-600 dark:text-amber-400 hover:underline"
+                  className="mt-4 text-sm font-semibold text-primary-600 dark:text-primary-400 hover:underline"
                 >
                   Start reading now
                 </button>
@@ -253,10 +255,10 @@ export default function Home() {
                 {logs.map((log) => (
                   <div
                     key={log.id}
-                    className="group bg-white dark:bg-stone-900 p-4 rounded-2xl border border-stone-100 dark:border-stone-800 flex items-center justify-between hover:border-amber-200 dark:hover:border-amber-900/50 transition-all shadow-sm"
+                    className="group bg-white dark:bg-stone-900 p-4 rounded-2xl border border-stone-100 dark:border-stone-800 flex items-center justify-between hover:border-primary-200 dark:hover:border-primary-900/50 transition-all shadow-sm"
                   >
                     <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 rounded-full bg-amber-50 dark:bg-amber-950/30 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+                      <div className="w-10 h-10 rounded-full bg-primary-50 dark:bg-primary-950/30 flex items-center justify-center text-primary-600 dark:text-primary-400 shrink-0">
                         <CalendarIcon className="w-5 h-5" />
                       </div>
                       <div>
@@ -285,7 +287,7 @@ export default function Home() {
                     <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                       <button
                         onClick={() => setEditingLog(log)}
-                        className="p-2 text-stone-400 hover:text-amber-500 transition-colors"
+                        className="p-2 text-stone-400 hover:text-primary-500 transition-colors"
                         title="Edit log"
                       >
                         <PencilIcon className="w-4 h-4" />
@@ -324,7 +326,7 @@ export default function Home() {
                   type="datetime-local"
                   defaultValue={new Date(editingLog.date).toISOString().slice(0, 16)}
                   onChange={(e) => setEditingLog({ ...editingLog, date: new Date(e.target.value).toISOString() })}
-                  className="w-full px-4 py-3 rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950 text-sm focus:ring-2 focus:ring-amber-400 focus:border-transparent outline-none"
+                  className="w-full px-4 py-3 rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950 text-sm focus:ring-2 focus:ring-primary-400 focus:border-transparent outline-none"
                 />
               </div>
               <div>
@@ -335,7 +337,7 @@ export default function Home() {
                   placeholder="How was your reading today?"
                   defaultValue={editingLog.note}
                   onChange={(e) => setEditingLog({ ...editingLog, note: e.target.value })}
-                  className="w-full px-4 py-3 rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950 text-sm focus:ring-2 focus:ring-amber-400 focus:border-transparent outline-none h-24 resize-none"
+                  className="w-full px-4 py-3 rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950 text-sm focus:ring-2 focus:ring-primary-400 focus:border-transparent outline-none h-24 resize-none"
                 />
               </div>
             </div>
@@ -352,7 +354,7 @@ export default function Home() {
                   updateLog(editingLog.id, { date: editingLog.date, note: editingLog.note });
                   setEditingLog(null);
                 }}
-                className="flex-1 py-3 rounded-2xl bg-amber-500 text-white text-sm font-bold hover:bg-amber-600 transition-all shadow-lg shadow-amber-200 dark:shadow-amber-900/20"
+                className="flex-1 py-3 rounded-2xl bg-primary-500 text-white text-sm font-bold hover:bg-primary-600 transition-all shadow-lg shadow-primary-200 dark:shadow-primary-900/20"
               >
                 Save Changes
               </button>
