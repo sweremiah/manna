@@ -55,7 +55,7 @@ export function PalettePicker() {
         <div
           role="listbox"
           aria-label="Color palettes"
-          className="absolute left-0 top-full mt-1.5 z-20 min-w-[9.5rem] py-1.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 shadow-lg shadow-stone-200/50 dark:shadow-black/40"
+          className="absolute right-0 top-full mt-1.5 z-20 min-w-[9.5rem] py-1.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 shadow-lg shadow-stone-200/50 dark:shadow-black/40"
         >
           {PALETTES.map((palette) => {
             const isActive = palette.id === paletteId;

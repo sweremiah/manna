@@ -82,3 +82,53 @@
     --primary-950: 80 7 36;
   }
 }
+
+/* Motion is brief and optional; chapter grids animate in both directions. */
+.chapter-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition: grid-template-rows 220ms ease, opacity 180ms ease, visibility 220ms;
+}
+.chapter-collapse.is-expanded {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+}
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.reveal, dialog[open] { animation: reveal 200ms ease-out; }
+.completion-check { animation: reveal 180ms ease-out; }
+button { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 2px solid rgb(var(--primary-500));
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.streak-card {
+  background-image: linear-gradient(135deg, rgb(var(--primary-50) / 0.65), transparent 55%);
+}
+@keyframes mascot-bounce {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  35% { transform: translateY(-5px) rotate(-6deg); }
+  65% { transform: translateY(-1px) rotate(4deg); }
+}
+.mascot-celebrate { animation: mascot-bounce 480ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .mascot-celebrate { animation: none; }
+}
+@media (prefers-color-scheme: dark) {
+  .streak-card {
+    background-image: linear-gradient(135deg, rgb(var(--primary-950) / 0.35), transparent 55%);
+  }
+}

@@ -1,50 +1,33 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import {
-  DEFAULT_PALETTE,
-  PALETTE_STORAGE_KEY,
-  PaletteId,
-  getPalette,
-} from "@/theme/palettes";
+import { useEffect, useSyncExternalStore } from "react";
+import { DEFAULT_PALETTE, PALETTE_STORAGE_KEY, PaletteId, getPalette } from "@/theme/palettes";
 
-function applyPalette(id: PaletteId) {
-  document.documentElement.dataset.palette = id;
-
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) {
-    meta.setAttribute("content", getPalette(id).themeColor);
-  }
+const CHANGE_EVENT = "manna-palette-change";
+function snapshot(): PaletteId {
+  const id = document.documentElement.dataset.palette as PaletteId;
+  return getPalette(id).id;
 }
-
+function subscribe(notify: () => void) {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === PALETTE_STORAGE_KEY || event.key === null) {
+      document.documentElement.dataset.palette = getPalette(event.newValue as PaletteId).id;
+      notify();
+    }
+  };
+  window.addEventListener(CHANGE_EVENT, notify);
+  window.addEventListener("storage", onStorage);
+  return () => { window.removeEventListener(CHANGE_EVENT, notify); window.removeEventListener("storage", onStorage); };
+}
 export function usePalette() {
-  const [paletteId, setPaletteIdState] = useState<PaletteId>(DEFAULT_PALETTE);
-  const [isLoaded, setIsLoaded] = useState(false);
-
+  const paletteId = useSyncExternalStore(subscribe, snapshot, () => DEFAULT_PALETTE);
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(PALETTE_STORAGE_KEY) as PaletteId | null;
-      const id =
-        stored && getPalette(stored as PaletteId).id === stored
-          ? stored
-          : DEFAULT_PALETTE;
-      setPaletteIdState(id);
-      applyPalette(id);
-    } catch {
-      applyPalette(DEFAULT_PALETTE);
-    }
-    setIsLoaded(true);
-  }, []);
-
-  const setPalette = useCallback((id: PaletteId) => {
-    setPaletteIdState(id);
-    applyPalette(id);
-    try {
-      localStorage.setItem(PALETTE_STORAGE_KEY, id);
-    } catch {
-      // ignore storage errors
-    }
-  }, []);
-
-  return { paletteId, setPalette, isLoaded, palette: getPalette(paletteId) };
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", getPalette(paletteId).themeColor);
+  }, [paletteId]);
+  function setPalette(id: PaletteId) {
+    document.documentElement.dataset.palette = id;
+    try { localStorage.setItem(PALETTE_STORAGE_KEY, id); } catch { /* The selected palette still applies for this session. */ }
+    window.dispatchEvent(new Event(CHANGE_EVENT));
+  }
+  return { paletteId, setPalette, palette: getPalette(paletteId) };
 }

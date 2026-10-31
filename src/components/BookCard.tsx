@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import { CheckIcon, StarIcon } from "@heroicons/react/24/solid";
-import { StarIcon as StarOutline } from "@heroicons/react/24/outline";
+import { CheckIcon, BookmarkIcon } from "@heroicons/react/24/solid";
+import { BookmarkIcon as BookmarkOutline } from "@heroicons/react/24/outline";
 
 interface BookCardProps {
+  expanded: boolean;
+  onExpand: () => void;
   name: string;
   chapters: number;
   readChapters: number;
@@ -18,6 +19,8 @@ interface BookCardProps {
 }
 
 export function BookCard({
+  expanded,
+  onExpand,
   name,
   chapters,
   readChapters,
@@ -29,7 +32,7 @@ export function BookCard({
   onToggleBook,
   onToggleFavorite,
 }: BookCardProps) {
-  const [expanded, setExpanded] = useState(false);
+
 
   const cardSurfaceClass = isComplete
     ? "border-primary-400 bg-primary-50 dark:bg-primary-950/30 dark:border-primary-600"
@@ -53,17 +56,19 @@ export function BookCard({
               ? "text-primary-500 hover:text-primary-600"
               : "text-stone-300 hover:text-stone-400 dark:text-stone-600 dark:hover:text-stone-500"
           }`}
-          title={isFavorite ? "Remove from favorites" : "Add to favorites"}
+          aria-label={isFavorite ? `Remove ${name} from currently reading` : `Bookmark ${name}`}
+          aria-pressed={isFavorite}
+          title={isFavorite ? "Remove bookmark" : "Bookmark book"}
         >
           {isFavorite ? (
-            <StarIcon className="w-5 h-5" />
+            <BookmarkIcon className="w-5 h-5" />
           ) : (
-            <StarOutline className="w-5 h-5" />
+            <BookmarkOutline className="w-5 h-5" />
           )}
         </button>
 
         <button
-          onClick={() => setExpanded((v) => !v)}
+          onClick={onExpand}
           className="flex-1 flex items-center gap-3 py-4 text-left min-w-0"
           aria-expanded={expanded}
         >
@@ -85,7 +90,7 @@ export function BookCard({
             </div>
             <div
               className={`h-1.5 rounded-full overflow-hidden ${
-                isFavorite ? "bg-primary-100" : "bg-stone-100 dark:bg-stone-700"
+                isFavorite ? "bg-primary-100 dark:bg-stone-700" : "bg-stone-100 dark:bg-stone-700"
               }`}
             >
               <div
@@ -118,8 +123,8 @@ export function BookCard({
 
 
       {/* Expanded chapter grid */}
-      {expanded && (
-        <div className="px-4 pb-4">
+      <div className={`chapter-collapse ${expanded ? "is-expanded" : ""}`} inert={!expanded} aria-hidden={!expanded}>
+        <div className="min-h-0 overflow-hidden"><div className="px-4 pb-4">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-medium text-stone-500 dark:text-stone-400 uppercase tracking-wide">
               Chapters
@@ -135,15 +140,18 @@ export function BookCard({
               {isComplete ? "Mark unread" : "Mark all read"}
             </button>
           </div>
-          <div className="grid grid-cols-8 sm:grid-cols-10 gap-1.5">
+          <div className="grid grid-cols-6 sm:grid-cols-10 gap-1.5">
             {chapterStates.map((read, i) => (
               <button
                 key={i}
+                id={`chapter-${name}-${i + 1}`}
                 onClick={() => onToggleChapter(i)}
                 title={`Chapter ${i + 1}`}
+                aria-label={`${name} chapter ${i + 1}`}
+                aria-pressed={read}
                 className={`aspect-square rounded-lg text-xs font-medium transition-all duration-150 active:scale-90 ${
                   read
-                    ? "bg-primary-500 text-white hover:bg-primary-600"
+                    ? "bg-primary-700 text-white hover:bg-primary-900"
                     : "bg-stone-100 text-stone-500 dark:bg-stone-700 dark:text-stone-400 hover:bg-primary-100 dark:hover:bg-primary-900/30"
                 }`}
               >
@@ -151,8 +159,8 @@ export function BookCard({
               </button>
             ))}
           </div>
-        </div>
-      )}
+        </div></div>
+      </div>
     </div>
   );
 }
