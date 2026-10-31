@@ -1,245 +1,98 @@
 "use client";
 
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { BIBLE_BOOKS, TOTAL_CHAPTERS } from "@/data/bible";
-
-const STORAGE_KEY = "bible-reading-progress";
-const LOGS_KEY = "bible-reading-logs";
-const FAVORITES_KEY = "bible-reading-favorites";
-/** Streak resets if no reading within this window (1.5 days). */
-const STREAK_RESET_MS = 1.5 * 24 * 60 * 60 * 1000;
-
-export type ReadingProgress = Record<string, boolean[]>;
-
-export interface LogEntry {
-  id: string;
-  bookName: string;
-  chapterIndex: number;
-  date: string; // ISO string
-  note?: string;
-}
-
-function getInitialProgress(): ReadingProgress {
-  const progress: ReadingProgress = {};
-  BIBLE_BOOKS.forEach((book) => {
-    progress[book.name] = Array(book.chapters).fill(false);
-  });
-  return progress;
-}
+import { localDay, readingStreak } from "@/lib/readingActivity";
+import { STATE_KEY, changeChapters, emptyReadingData, loadReadingData, undoReading, validateReadingData, type ReadingData, type ReadingUndo } from "@/lib/readingData";
 
 export function useBibleProgress() {
-  const [progress, setProgress] = useState<ReadingProgress>(() => getInitialProgress());
-  const [logs, setLogs] = useState<LogEntry[]>([]);
-  const [favorites, setFavorites] = useState<string[]>([]);
+  const [data, setData] = useState(emptyReadingData);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [storageError, setStorageError] = useState("");
+  const [undo, setUndo] = useState<ReadingUndo | null>(null);
+  const [today, setToday] = useState(() => localDay(new Date()));
 
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored) as ReadingProgress;
-        const merged = getInitialProgress();
-        Object.keys(parsed).forEach((book) => {
-          if (merged[book]) merged[book] = parsed[book];
-        });
-        setProgress(merged);
-      }
+    if (!undo) return;
+    const timer = window.setTimeout(() => setUndo(null), 3000);
+    return () => window.clearTimeout(timer);
+  }, [undo]);
 
-      const storedLogs = localStorage.getItem(LOGS_KEY);
-      if (storedLogs) {
-        setLogs(JSON.parse(storedLogs));
-      }
-
-      const storedFavs = localStorage.getItem(FAVORITES_KEY);
-      if (storedFavs) {
-        setFavorites(JSON.parse(storedFavs));
-      }
-    } catch {}
+  const refresh = useCallback(() => {
+    try { setData(loadReadingData(localStorage)); setStorageError(""); }
+    catch { setStorageError("Your saved reading could not be loaded. Existing data has been left untouched. Try enabling browser storage or restore a backup."); }
+    setToday(localDay(new Date()));
     setIsLoaded(true);
   }, []);
 
-  const saveProgress = useCallback((next: ReadingProgress) => {
-    setProgress(next);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-  }, []);
-
-  const saveLogs = useCallback((next: LogEntry[]) => {
-    setLogs(next);
-    localStorage.setItem(LOGS_KEY, JSON.stringify(next));
-  }, []);
-
-  const saveFavorites = useCallback((next: string[]) => {
-    setFavorites(next);
-    localStorage.setItem(FAVORITES_KEY, JSON.stringify(next));
-  }, []);
-
-  const toggleChapter = useCallback(
-    (bookName: string, chapterIndex: number) => {
-      setProgress((prev) => {
-        const next = { ...prev, [bookName]: [...prev[bookName]] };
-        const isNowRead = !next[bookName][chapterIndex];
-        next[bookName][chapterIndex] = isNowRead;
-        
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-
-        if (isNowRead) {
-          // Add log
-          setLogs((prevLogs) => {
-            const newLog: LogEntry = {
-              id: crypto.randomUUID(),
-              bookName,
-              chapterIndex,
-              date: new Date().toISOString(),
-            };
-            const nextLogs = [newLog, ...prevLogs];
-            localStorage.setItem(LOGS_KEY, JSON.stringify(nextLogs));
-            return nextLogs;
-          });
-        }
-
-        return next;
-      });
-    },
-    []
-  );
-
-  const markBookComplete = useCallback(
-    (bookName: string, complete: boolean) => {
-      setProgress((prev) => {
-        const next = {
-          ...prev,
-          [bookName]: prev[bookName].map(() => complete),
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-
-        if (complete) {
-          // Add logs for all chapters that weren't read yet
-          setLogs((prevLogs) => {
-            const now = new Date().toISOString();
-            const newLogs: LogEntry[] = [];
-            prev[bookName].forEach((wasRead, i) => {
-              if (!wasRead) {
-                newLogs.push({
-                  id: crypto.randomUUID(),
-                  bookName,
-                  chapterIndex: i,
-                  date: now,
-                });
-              }
-            });
-            const nextLogs = [...newLogs, ...prevLogs];
-            localStorage.setItem(LOGS_KEY, JSON.stringify(nextLogs));
-            return nextLogs;
-          });
-        }
-
-        return next;
-      });
-    },
-    []
-  );
-
-  const toggleFavorite = useCallback((bookName: string) => {
-    setFavorites((prev) => {
-      const next = prev.includes(bookName)
-        ? prev.filter((b) => b !== bookName)
-        : [...prev, bookName];
-      localStorage.setItem(FAVORITES_KEY, JSON.stringify(next));
-      return next;
-    });
-  }, []);
-
-  const updateLog = useCallback((id: string, updates: Partial<LogEntry>) => {
-    setLogs((prev) => {
-      const next = prev.map((l) => (l.id === id ? { ...l, ...updates } : l));
-      localStorage.setItem(LOGS_KEY, JSON.stringify(next));
-      return next;
-    });
-  }, []);
-
-  const deleteLog = useCallback((id: string) => {
-    setLogs((prev) => {
-      const next = prev.filter((l) => l.id !== id);
-      localStorage.setItem(LOGS_KEY, JSON.stringify(next));
-      return next;
-    });
-  }, []);
-
-  const resetAll = useCallback(() => {
-    const fresh = getInitialProgress();
-    saveProgress(fresh);
-    saveLogs([]);
-    saveFavorites([]);
-  }, [saveProgress, saveLogs, saveFavorites]);
-
-  const totalRead = Object.values(progress)
-    .flat()
-    .filter(Boolean).length;
-
-  const overallPercent = Math.round((totalRead / TOTAL_CHAPTERS) * 100);
-
-  const streak = useMemo(() => {
-    if (logs.length === 0) return 0;
-
-    const lastLogTime = Math.max(
-      ...logs.map((l) => new Date(l.date).getTime())
-    );
-    if (Date.now() - lastLogTime > STREAK_RESET_MS) return 0;
-
-    const dates = Array.from(
-      new Set(logs.map((l) => l.date.split("T")[0]))
-    ).sort((a, b) => b.localeCompare(a));
-
-    if (dates.length === 0) return 0;
-
-    let currentStreak = 0;
-    let checkDate = new Date(dates[0] + "T12:00:00");
-
-    for (const dateStr of dates) {
-      const d = new Date(dateStr + "T12:00:00");
-      const diff = Math.round(
-        (checkDate.getTime() - d.getTime()) / 86400000
-      );
-
-      if (diff === 0) {
-        currentStreak++;
-        checkDate.setDate(checkDate.getDate() - 1);
-      } else {
-        break;
-      }
-    }
-
-    return currentStreak;
-  }, [logs]);
-
-  const bookStats = BIBLE_BOOKS.map((book) => {
-
-    const read = (progress[book.name] || []).filter(Boolean).length;
-    return {
-      ...book,
-      readChapters: read,
-      percent: Math.round((read / book.chapters) * 100),
-      isComplete: read === book.chapters,
-      isFavorite: favorites.includes(book.name),
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.storageArea === localStorage && (event.key === STATE_KEY || event.key === null)) { refresh(); setUndo(null); }
     };
+    const timer = window.setTimeout(refresh, 0);
+    const dayTimer = window.setInterval(() => setToday(localDay(new Date())), 30_000);
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("focus", refresh);
+    return () => { clearTimeout(timer); clearInterval(dayTimer); window.removeEventListener("storage", onStorage); window.removeEventListener("focus", refresh); };
+  }, [refresh]);
+
+  async function commit(update: (current: ReadingData) => ReadingData, label?: string, restore = false) {
+    try {
+      if (!navigator.locks) throw new Error("Saving needs a current browser on HTTPS (or localhost). You can still export your reading.");
+      await navigator.locks.request(STATE_KEY, () => {
+        const current = restore ? emptyReadingData() : loadReadingData(localStorage);
+        const next = update(current);
+        // One atomic write, under a cross-tab lock, before publishing the new UI state.
+        localStorage.setItem(STATE_KEY, JSON.stringify(next));
+        setData(next);
+        setUndo(label ? { revision: next.revision, previous: current, label } : null);
+        setStorageError("");
+        setToday(localDay(new Date()));
+      });
+      return true;
+    } catch (error) {
+      setStorageError(error instanceof Error ? error.message : "Your changes could not be saved. Please check browser storage and try again.");
+      return false;
+    }
+  }
+
+  function toggleChapter(name: string, index: number) {
+    return commit(current => changeChapters(current, name, [index]), `${name} ${index + 1} updated`);
+  }
+  function markBookComplete(name: string, complete: boolean) {
+    return commit(current => changeChapters(current, name, current.progress[name].map((_, index) => index), complete), `${name} marked ${complete ? "read" : "unread"}`);
+  }
+  function bookmarkBook(name: string, replace?: string) {
+    return commit(current => {
+      if (!BIBLE_BOOKS.some(book => book.name === name)) throw new Error("Unknown book.");
+      let readingBooks = current.readingBooks;
+      if (readingBooks.includes(name)) readingBooks = readingBooks.filter(book => book !== name);
+      else if (replace && readingBooks.includes(replace)) readingBooks = readingBooks.map(book => book === replace ? name : book);
+      else if (readingBooks.length < 3) readingBooks = [...readingBooks, name];
+      else throw new Error("Your three reading spots are full. Choose a book to replace.");
+      return { ...current, readingBooks, revision: crypto.randomUUID() };
+    });
+  }
+  function undoLastReading() {
+    return undo ? commit(current => undoReading(current, undo)) : Promise.resolve(false);
+  }
+  function exportReading() {
+    return JSON.stringify({ ...loadReadingData(localStorage), exportedAt: new Date().toISOString() }, null, 2);
+  }
+  function importReading(backup: ReadingData) {
+    const validated = validateReadingData(backup);
+    return commit(() => ({ ...validated, revision: crypto.randomUUID() }), undefined, true);
+  }
+
+  const { progress, logs, readingBooks } = data;
+  const bookStats = BIBLE_BOOKS.map(book => {
+    const readChapters = progress[book.name].filter(Boolean).length;
+    return { ...book, readChapters, percent: Math.round(readChapters / book.chapters * 100), nextChapter: progress[book.name].findIndex(read => !read) + 1,
+      isComplete: readChapters === book.chapters, isFavorite: readingBooks.includes(book.name) };
   });
-
-  return {
-    progress,
-    logs,
-    favorites,
-    isLoaded,
-    toggleChapter,
-    markBookComplete,
-    toggleFavorite,
-    updateLog,
-    deleteLog,
-    resetAll,
-    totalRead,
-    totalChapters: TOTAL_CHAPTERS,
-    overallPercent,
-    streak,
-    bookStats,
-  };
+  const totalRead = bookStats.reduce((sum, book) => sum + book.readChapters, 0);
+  return { progress, logs, readingBooks, isLoaded, storageError, today, toggleChapter, markBookComplete,
+    bookmarkBook, bookStats, totalRead, totalChapters: TOTAL_CHAPTERS, undoLabel: undo?.label, undoLastReading, exportReading, importReading,
+    overallPercent: Math.round(totalRead / TOTAL_CHAPTERS * 100),
+    streak: readingStreak(logs.map(log => log.date), new Date(today + "T12:00:00")) };
 }
-
