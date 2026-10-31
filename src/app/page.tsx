@@ -1,5 +1,5 @@
 "use client";
-
+// made by Jeremiah Manalang
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { useBibleProgress } from "@/hooks/useBibleProgress";
