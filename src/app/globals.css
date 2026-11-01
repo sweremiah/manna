@@ -5,7 +5,7 @@
 @layer base {
   html {
     color-scheme: light;
-    @apply bg-stone-200 text-black;
+    @apply bg-stone-100 text-stone-800;
   }
 
   html.dark {
@@ -99,31 +99,36 @@
 }
 
 @layer utilities {
-  /* Light mode uses black foregrounds; filled controls keep their white labels. */
+  /* Keep light mode readable without the harsh pure-black overrides. */
   html:not(.dark) :is(
-    .text-stone-300, .text-stone-400, .text-stone-500,
-    .text-stone-600, .text-stone-700, .text-stone-800, .text-stone-900,
-    .text-primary-500, .text-primary-600, .text-primary-700,
-    .text-amber-900
+    .text-stone-300, .text-stone-400, .text-stone-500, .text-stone-600
   ) {
-    color: #000;
+    color: #57534e;
+  }
+
+  html:not(.dark) :is(.text-stone-700, .text-stone-800, .text-stone-900) {
+    color: #292524;
   }
 
   html:not(.dark) :is(.border, .border-t, .border-dashed) {
-    border-color: #000;
+    border-color: #a8a29e;
   }
 
   html:not(.dark) :is(.ring-1, .ring-2) {
-    --tw-ring-color: #000;
+    --tw-ring-color: #a8a29e;
   }
 
   html:not(.dark) :focus-visible {
-    outline-color: #000;
+    outline-color: rgb(var(--primary-600));
   }
 
   html:not(.dark) input::placeholder {
-    color: #000;
+    color: #57534e;
     opacity: 1;
+  }
+
+  html:not(.dark) .bg-primary-50 {
+    background-color: rgb(var(--primary-100));
   }
 }
 
