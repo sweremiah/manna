@@ -133,8 +133,8 @@ export function BookCard({
               onClick={() => onToggleBook(!isComplete)}
               className={`text-xs px-3 py-1 rounded-full font-medium transition-colors ${
                 isComplete
-                  ? "bg-stone-100 text-stone-600 dark:bg-stone-700 dark:text-stone-300 hover:bg-stone-200"
-                  : "bg-primary-100 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300 hover:bg-primary-200"
+                  ? "bg-stone-100 text-stone-600 dark:bg-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-600"
+                  : "bg-primary-100 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300 hover:bg-primary-200 dark:hover:bg-primary-900/60"
               }`}
             >
               {isComplete ? "Mark unread" : "Mark all read"}
@@ -152,7 +152,7 @@ export function BookCard({
                 className={`aspect-square rounded-lg text-xs font-medium transition-all duration-150 active:scale-90 ${
                   read
                     ? "bg-primary-700 text-white hover:bg-primary-900"
-                    : "bg-stone-100 text-stone-500 dark:bg-stone-700 dark:text-stone-400 hover:bg-primary-100 dark:hover:bg-primary-900/30"
+                    : "bg-stone-100 text-stone-500 ring-1 ring-inset ring-black dark:ring-0 dark:bg-stone-700 dark:text-stone-400 hover:bg-primary-100 dark:hover:bg-primary-900/30"
                 }`}
               >
                 {i + 1}

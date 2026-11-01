@@ -42,7 +42,7 @@ export function PalettePicker() {
         aria-label="Choose color palette"
         aria-expanded={open}
         aria-haspopup="listbox"
-        className="flex items-center gap-1.5 px-2 py-1 rounded-lg text-stone-500 dark:text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+        className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 px-2 py-1 rounded-lg text-stone-500 dark:text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
       >
         <span
           className="w-3.5 h-3.5 rounded-full ring-1 ring-stone-300 dark:ring-stone-600 shrink-0"
@@ -69,7 +69,7 @@ export function PalettePicker() {
                   setPalette(palette.id);
                   setOpen(false);
                 }}
-                className={`w-full flex items-center gap-2.5 px-3 py-2 text-sm transition-colors ${
+                className={`w-full min-h-11 flex items-center gap-2.5 px-3 py-2 text-sm transition-colors ${
                   isActive
                     ? "bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-400"
                     : "text-stone-700 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800"

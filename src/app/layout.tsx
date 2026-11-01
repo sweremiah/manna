@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import "./globals.css";
+import { appearanceInitScript } from "@/theme/appearance";
 import { Analytics } from "@vercel/analytics/next"
 import { siteUrl, siteTitle, siteDescription } from "@/lib/site";
 
@@ -83,9 +84,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" data-palette="manna" suppressHydrationWarning>
+    <html lang="en" data-palette="manna" data-appearance="system" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: paletteInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: paletteInitScript + appearanceInitScript }} />
       </head>
       <body className={geist.className} suppressHydrationWarning>
         {children}

@@ -47,7 +47,7 @@ export function ReadingBackup({ exportReading, importReading }: {
       </div>
       <input ref={input} type="file" accept=".json,application/json" aria-label="Choose Manna backup" className="hidden" onChange={event => void readBackup(event.target.files?.[0])} />
       <p role="status" className="mt-1">{message || "Export a backup before switching devices or clearing browser data."}</p>
-      <dialog ref={dialog} onCancel={() => setPending(null)} aria-labelledby="backup-title" className="w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-white p-5 text-stone-900 shadow-xl backdrop:bg-black/50 dark:bg-stone-900 dark:text-stone-100">
+      <dialog ref={dialog} onCancel={() => setPending(null)} aria-labelledby="backup-title" className="w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-stone-200 bg-white p-5 text-stone-900 shadow-xl backdrop:bg-black/50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100">
         <h2 id="backup-title" className="text-base font-semibold">Restore this backup?</h2>
         <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">This replaces your saved chapters, reading history, and bookmarks on this device. Export your current reading first if you want to keep it.</p>
         {pending && <p className="mt-3 text-sm">{Object.values(pending.progress).flat().filter(Boolean).length} chapters read · {pending.readingBooks.length} bookmarks</p>}
