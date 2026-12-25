@@ -3,7 +3,6 @@ import type { Config } from "tailwindcss";
 const config: Config = {
   darkMode: "selector",
   content: [
-    "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
@@ -19,6 +18,7 @@ const config: Config = {
           500: "rgb(var(--primary-500) / <alpha-value>)",
           600: "rgb(var(--primary-600) / <alpha-value>)",
           700: "rgb(var(--primary-700) / <alpha-value>)",
+          800: "rgb(var(--primary-800) / <alpha-value>)",
           900: "rgb(var(--primary-900) / <alpha-value>)",
           950: "rgb(var(--primary-950) / <alpha-value>)",
         },

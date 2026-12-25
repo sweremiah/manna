@@ -9,7 +9,12 @@ function load(file, imports = {}) {
   return result;
 }
 const bible = load('src/data/bible.ts');
-const { STATE_KEY, emptyReadingData, validateReadingData, loadReadingData, changeChapters, undoReading } = load('src/lib/readingData.ts', { '../data/bible': bible });
+const { STATE_KEY, slugifyId, emptyReadingData, serializeReadingData, validateReadingData, loadReadingData, changeChapters, undoReading } = load('src/lib/readingData.ts', { '../data/bible': bible });
+
+test('slugifyId produces valid space-free HTML ids for multi-word book names', () => {
+  assert.equal(slugifyId('1 Corinthians'), '1-corinthians');
+  assert.equal(slugifyId('Song of Solomon'), 'song-of-solomon');
+});
 
 test('undo a bulk action restores prior chapters and removes only its new activity', () => {
   const initial = changeChapters(emptyReadingData(), 'Genesis', [0], true);
@@ -39,8 +44,27 @@ test('backup round trip preserves progress, notes, logs and bookmarks', () => {
   data.logs[0].note = 'A note'; data.readingBooks = ['John', 'Psalms'];
   assert.deepEqual(validateReadingData(JSON.parse(JSON.stringify(data))), data);
 });
+test('serializes progress as compact 1/0 arrays and round-trips cleanly', () => {
+  const data = changeChapters(emptyReadingData(), 'John', [0, 2], true);
+  const raw = serializeReadingData(data);
+  const parsed = JSON.parse(raw);
+  assert.equal(parsed.progress.John[0], 1);
+  assert.equal(parsed.progress.John[1], 0);
+  assert.equal(parsed.progress.John[2], 1);
+  assert.equal(raw.includes('true'), false);
+  assert.equal(raw.includes('false'), false);
+  assert.ok(raw.length < JSON.stringify(data).length);
+  assert.deepEqual(validateReadingData(parsed), data);
+});
 test('reject malformed backup without silently resetting or truncating data', () => {
-  for (const mutate of [data => { data.version = 2; }, data => { data.progress.Genesis = [true]; }, data => { data.readingBooks = ['John', 'John']; }, data => { data.logs = [{ id: 'a', bookName: 'John', chapterIndex: 99, date: new Date().toISOString() }]; }]) {
+  for (const mutate of [
+    data => { data.version = 2; },
+    data => { data.progress.Genesis = [true]; },
+    data => { data.progress.Genesis[0] = 2; },
+    data => { data.progress.Genesis[0] = '1'; },
+    data => { data.readingBooks = ['John', 'John']; },
+    data => { data.logs = [{ id: 'a', bookName: 'John', chapterIndex: 99, date: new Date().toISOString() }]; },
+  ]) {
     const data = emptyReadingData(); mutate(data); assert.throws(() => validateReadingData(data));
   }
 });

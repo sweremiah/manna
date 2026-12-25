@@ -2,12 +2,10 @@ import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import "./globals.css";
 import { appearanceInitScript } from "@/theme/appearance";
-import { Analytics } from "@vercel/analytics/next"
+import { Analytics } from "@vercel/analytics/next";
 import { siteUrl, siteTitle, siteDescription } from "@/lib/site";
 
 const geist = Geist({ subsets: ["latin"] });
-
-const paletteInitScript = `(function(){try{var p=localStorage.getItem("manna-palette");document.documentElement.dataset.palette=p||"manna";}catch(e){document.documentElement.dataset.palette="manna";}})();`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -56,7 +54,7 @@ export const metadata: Metadata = {
   },
 
   manifest: "/manifest.json",
-  
+
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "16x16 32x32 48x48", type: "image/x-icon" },
@@ -73,7 +71,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f59e0b",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f5f5f4" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c0a09" },
+  ],
   width: "device-width",
   initialScale: 1,
 };
@@ -84,15 +85,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" data-palette="manna" data-appearance="system" suppressHydrationWarning>
+    <html lang="en" data-appearance="system" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: paletteInitScript + appearanceInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: appearanceInitScript }} />
       </head>
       <body className={geist.className} suppressHydrationWarning>
         {children}
         <Analytics />
       </body>
     </html>
-
   );
 }

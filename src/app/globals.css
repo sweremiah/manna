@@ -5,7 +5,7 @@
 @layer base {
   html {
     color-scheme: light;
-    @apply bg-stone-100 text-stone-800;
+    @apply bg-stone-100 text-stone-900;
   }
 
   html.dark {
@@ -16,10 +16,20 @@
   body {
     background-color: inherit;
     color: inherit;
+    caret-color: rgb(var(--primary-600));
   }
 
-  :root,
-  [data-palette="manna"] {
+  ::selection {
+    background-color: rgb(var(--primary-200));
+    color: rgb(var(--primary-950));
+  }
+
+  html.dark ::selection {
+    background-color: rgb(var(--primary-900));
+    color: rgb(var(--primary-100));
+  }
+
+  :root {
     --primary-50: 255 251 235;
     --primary-100: 254 243 199;
     --primary-200: 253 230 138;
@@ -28,108 +38,26 @@
     --primary-500: 245 158 11;
     --primary-600: 217 119 6;
     --primary-700: 180 83 9;
+    --primary-800: 146 64 14;
     --primary-900: 120 53 15;
     --primary-950: 69 26 3;
   }
-
-  [data-palette="olive"] {
-    --primary-50: 236 253 245;
-    --primary-100: 209 250 229;
-    --primary-200: 167 243 208;
-    --primary-300: 110 231 183;
-    --primary-400: 52 211 153;
-    --primary-500: 16 185 129;
-    --primary-600: 5 150 105;
-    --primary-700: 4 120 87;
-    --primary-900: 6 78 59;
-    --primary-950: 2 44 34;
-  }
-
-  [data-palette="wine"] {
-    --primary-50: 255 241 242;
-    --primary-100: 255 228 230;
-    --primary-200: 254 205 211;
-    --primary-300: 253 164 175;
-    --primary-400: 251 113 133;
-    --primary-500: 244 63 94;
-    --primary-600: 225 29 72;
-    --primary-700: 190 18 60;
-    --primary-900: 136 19 55;
-    --primary-950: 76 5 25;
-  }
-
-  [data-palette="ocean"] {
-    --primary-50: 240 249 255;
-    --primary-100: 224 242 254;
-    --primary-200: 186 230 253;
-    --primary-300: 125 211 252;
-    --primary-400: 56 189 248;
-    --primary-500: 14 165 233;
-    --primary-600: 2 132 199;
-    --primary-700: 3 105 161;
-    --primary-900: 12 74 110;
-    --primary-950: 8 47 73;
-  }
-
-  [data-palette="lavender"] {
-    --primary-50: 245 243 255;
-    --primary-100: 237 233 254;
-    --primary-200: 221 214 254;
-    --primary-300: 196 181 253;
-    --primary-400: 167 139 250;
-    --primary-500: 139 92 246;
-    --primary-600: 124 58 237;
-    --primary-700: 109 40 217;
-    --primary-900: 76 29 149;
-    --primary-950: 46 16 101;
-  }
-
-  [data-palette="pink"] {
-    --primary-50: 253 242 248;
-    --primary-100: 252 231 243;
-    --primary-200: 251 207 232;
-    --primary-300: 249 168 212;
-    --primary-400: 244 114 182;
-    --primary-500: 236 72 153;
-    --primary-600: 219 39 119;
-    --primary-700: 190 24 93;
-    --primary-900: 131 24 67;
-    --primary-950: 80 7 36;
-  }
 }
 
-@layer utilities {
-  /* Keep light mode readable without the harsh pure-black overrides. */
-  html:not(.dark) :is(
-    .text-stone-300, .text-stone-400, .text-stone-500, .text-stone-600
-  ) {
-    color: #57534e;
-  }
+/* Smooth light ↔ dark theme transitions (View Transitions API + CSS fallback). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
 
-  html:not(.dark) :is(.text-stone-700, .text-stone-800, .text-stone-900) {
-    color: #292524;
-  }
-
-  html:not(.dark) :is(.border, .border-t, .border-dashed) {
-    border-color: #a8a29e;
-  }
-
-  html:not(.dark) :is(.ring-1, .ring-2) {
-    --tw-ring-color: #a8a29e;
-  }
-
-  html:not(.dark) :focus-visible {
-    outline-color: rgb(var(--primary-600));
-  }
-
-  html:not(.dark) input::placeholder {
-    color: #57534e;
-    opacity: 1;
-  }
-
-  html:not(.dark) .bg-primary-50 {
-    background-color: rgb(var(--primary-100));
-  }
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition-property: background-color, color, border-color, fill, stroke !important;
+  transition-duration: 300ms !important;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 /* Motion is brief and optional; chapter grids animate in both directions. */
@@ -145,31 +73,63 @@
   opacity: 1;
   visibility: visible;
 }
+
 @keyframes reveal {
-  from { opacity: 0; transform: translateY(5px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
-.reveal, dialog[open] { animation: reveal 200ms ease-out; }
-.completion-check { animation: reveal 180ms ease-out; }
-button { -webkit-tap-highlight-color: transparent; }
-button:focus-visible, a:focus-visible, input:focus-visible {
-  outline: 2px solid rgb(var(--primary-500));
-  outline-offset: 3px;
+.reveal,
+dialog[open] {
+  animation: reveal 200ms ease-out;
 }
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid rgb(var(--primary-600));
+  outline-offset: 2px;
+}
+
+html.dark button:focus-visible,
+html.dark a:focus-visible,
+html.dark input:focus-visible,
+html.dark select:focus-visible {
+  outline-color: rgb(var(--primary-400));
+}
+
+@keyframes mascot-bounce {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  35% {
+    transform: translateY(-5px) rotate(-6deg);
+  }
+  65% {
+    transform: translateY(-1px) rotate(4deg);
+  }
+}
+.mascot-celebrate {
+  animation: mascot-bounce 480ms ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
   }
-}
-
-@keyframes mascot-bounce {
-  0%, 100% { transform: translateY(0) rotate(0); }
-  35% { transform: translateY(-5px) rotate(-6deg); }
-  65% { transform: translateY(-1px) rotate(4deg); }
-}
-.mascot-celebrate { animation: mascot-bounce 480ms ease-out; }
-@media (prefers-reduced-motion: reduce) {
-  .mascot-celebrate { animation: none; }
 }
